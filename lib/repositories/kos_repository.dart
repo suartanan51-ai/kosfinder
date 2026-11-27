@@ -200,6 +200,42 @@ class KosRepository {
     }
   }
 
+  Future<Kos> resubmitRejectedKos({
+    required Kos kos,
+    required String name,
+    required double price,
+    required String facilities,
+    required String address,
+    required double latitude,
+    required double longitude,
+    Uint8List? photoBytes,
+    String photoExtension = 'jpg',
+    String photoContentType = 'image/jpeg',
+  }) async {
+    if (kos.status != 'rejected') {
+      throw StateError('Hanya pengajuan yang ditolak dapat dikirim ulang.');
+    }
+
+    final updatedKos = await updateKos(
+      kos: kos,
+      name: name,
+      price: price,
+      facilities: facilities,
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+      photoBytes: photoBytes,
+      photoExtension: photoExtension,
+      photoContentType: photoContentType,
+    );
+
+    if (updatedKos.status != 'pending') {
+      throw StateError('Pengajuan belum berhasil dikirim ulang.');
+    }
+
+    return updatedKos;
+  }
+
   Future<List<Kos>> getApprovedKos() async {
     try {
       final response = await _client

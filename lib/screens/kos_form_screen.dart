@@ -192,7 +192,20 @@ class _KosFormScreenState extends State<KosFormScreen> {
     setState(() => _isSaving = true);
 
     try {
-      if (_isEditing) {
+      if (_isEditing && widget.kos!.status == 'rejected') {
+        await _repository.resubmitRejectedKos(
+          kos: widget.kos!,
+          name: _nameController.text,
+          price: price,
+          facilities: _facilitiesController.text,
+          address: _addressController.text,
+          latitude: _latitude!,
+          longitude: _longitude!,
+          photoBytes: _photoBytes,
+          photoExtension: _photoExtension,
+          photoContentType: _photoContentType,
+        );
+      } else if (_isEditing) {
         await _repository.updateKos(
           kos: widget.kos!,
           name: _nameController.text,
@@ -225,7 +238,9 @@ class _KosFormScreenState extends State<KosFormScreen> {
         SnackBar(
           content: Text(
             _isEditing
-                ? 'Informasi kos berhasil diperbarui.'
+                ? (widget.kos!.status == 'rejected'
+                      ? 'Pengajuan berhasil dikirim ulang. Status: menunggu persetujuan.'
+                      : 'Informasi kos berhasil diperbarui.')
                 : 'Data kos berhasil dikirim untuk persetujuan admin.',
           ),
         ),
@@ -246,7 +261,11 @@ class _KosFormScreenState extends State<KosFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Informasi Kos' : 'Tambah Kos'),
+        title: Text(
+          widget.kos?.status == 'rejected'
+              ? 'Perbaiki Pengajuan Ditolak'
+              : (_isEditing ? 'Edit Informasi Kos' : 'Tambah Kos'),
+        ),
       ),
       body: SafeArea(
         child: Form(
@@ -421,7 +440,9 @@ class _KosFormScreenState extends State<KosFormScreen> {
                     _isSaving
                         ? 'Menyimpan...'
                         : _isEditing
-                        ? 'Simpan Perubahan'
+                        ? (widget.kos!.status == 'rejected'
+                              ? 'Kirim Ulang Pengajuan'
+                              : 'Simpan Perubahan')
                         : 'Simpan dan Kirim Pengajuan',
                   ),
                 ),

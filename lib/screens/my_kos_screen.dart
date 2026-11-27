@@ -161,7 +161,11 @@ class _MyKosScreenState extends State<MyKosScreen> {
                 OutlinedButton.icon(
                   onPressed: () => _editKos(kos),
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit Kos'),
+                  label: Text(
+                    kos.status == 'rejected'
+                        ? 'Perbaiki & Kirim Ulang'
+                        : 'Edit Kos',
+                  ),
                 ),
                 const SizedBox(width: 8),
                 OutlinedButton.icon(
