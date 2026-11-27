@@ -1,4 +1,4 @@
-﻿# TASKS - KosFinder
+# TASKS - KosFinder
 
 Dokumen ini membagi pengembangan KosFinder menjadi beberapa vertical slice berdasarkan PRD dan ARCHITECTURE.
 
@@ -63,7 +63,7 @@ Slice ini merupakan pengembangan tambahan dan tidak boleh menghambat penyelesaia
 | ID | Tujuan | Story dan AC | File yang boleh diubah | Cara menguji | Status |
 |---|---|---|---|---|---|
 | T26 | Menambahkan informasi ketersediaan kamar pada data kos | Fitur bonus, belum tercantum dalam PRD awal | lib/models/kos.dart, supabase/migrations/002_room_availability.sql | Periksa penyimpanan dan pembacaan informasi ketersediaan kamar setelah disetujui | TODO |
-| T27 | Menampilkan informasi ketersediaan kamar pada daftar dan detail kos | Fitur bonus, belum tercantum dalam PRD awal | lib/screens/home_screen.dart, lib/screens/kos_detail_screen.dart, lib/widgets/kos_card.dart | Jalankan aplikasi dan periksa informasi ketersediaan kamar | TODO |
+| T27 | Menampilkan informasi ketersediaan kamar pada daftar dan detail kos | Fitur bonus, belum tercantum dalam PRD awal | lib/screens/home_screen.dart, lib/screens/kos_detail_screen.dart, lib/widgets/kos_card.dart | Jalankan aplikasi dan periksa informasi ketersediaan kamar | DONE |
 
 ## Catatan Pelaksanaan
 
@@ -74,6 +74,3 @@ Slice ini merupakan pengembangan tambahan dan tidak boleh menghambat penyelesaia
 5. Jangan menambahkan package, fitur, atau mengubah file di luar cakupan task tanpa persetujuan.
 6. Hak akses harus tetap dilindungi oleh Row Level Security (RLS) di Supabase.
 7. Slice 5 hanya dikerjakan setelah Slice 1 sampai 4 selesai dan mendapat persetujuan.
-
-
-

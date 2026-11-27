@@ -17,6 +17,12 @@ class KosCard extends StatelessWidget {
     return 'Rp $formatted / bulan';
   }
 
+  String get availabilityText {
+    return kos.availableRooms > 0
+        ? '${kos.availableRooms} kamar tersedia'
+        : 'Kamar sedang tidak tersedia';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -55,6 +61,14 @@ class KosCard extends StatelessWidget {
                       color: Colors.blue,
                       fontWeight: FontWeight.bold,
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(Icons.meeting_room_outlined, size: 18),
+                      const SizedBox(width: 6),
+                      Text(availabilityText),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Text(

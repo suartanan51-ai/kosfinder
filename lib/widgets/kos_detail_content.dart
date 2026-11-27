@@ -16,6 +16,12 @@ class KosDetailContent extends StatelessWidget {
     return 'Rp $formatted / bulan';
   }
 
+  String get availabilityText {
+    return kos.availableRooms > 0
+        ? '${kos.availableRooms} kamar tersedia'
+        : 'Kamar sedang tidak tersedia';
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -40,6 +46,17 @@ class KosDetailContent extends StatelessWidget {
                     color: Colors.blue,
                     fontWeight: FontWeight.bold,
                   ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Icon(Icons.meeting_room_outlined),
+                    const SizedBox(width: 8),
+                    Text(
+                      availabilityText,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                  ],
                 ),
                 const Divider(height: 32),
                 _buildSectionTitle('Fasilitas'),
