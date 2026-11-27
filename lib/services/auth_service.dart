@@ -1,15 +1,17 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../repositories/profile_repository.dart';
+
 class AuthService {
   final SupabaseClient _client;
+  late final ProfileRepository _profileRepository;
 
   AuthService({SupabaseClient? client})
-    : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client {
+    _profileRepository = ProfileRepository(client: _client);
+  }
 
   /// Login menggunakan email dan password.
-  ///
-  /// Mengembalikan User jika login berhasil.
-  /// AuthException diteruskan jika kredensial tidak valid.
   Future<User?> signIn({
     required String email,
     required String password,
@@ -36,5 +38,15 @@ class AuthService {
     } catch (error) {
       throw Exception('Terjadi kesalahan saat login: $error');
     }
+  }
+
+  /// Mengambil profil berdasarkan ID pengguna.
+  Future<Map<String, dynamic>?> getProfile(String userId) {
+    return _profileRepository.getProfileById(userId);
+  }
+
+  /// Mengambil profil pengguna yang sedang login.
+  Future<Map<String, dynamic>?> getCurrentProfile() {
+    return _profileRepository.getCurrentProfile();
   }
 }
