@@ -336,6 +336,63 @@ class KosRepository {
     }
   }
 
+  Future<void> _ensureAdmin() async {
+    final user = _client.auth.currentUser;
+    if (user == null) {
+      throw StateError('Silakan login terlebih dahulu.');
+    }
+
+    final profile = await _client
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    if (profile == null || profile['role'] != 'admin') {
+      throw StateError('Hanya admin yang dapat memeriksa pengajuan.');
+    }
+  }
+
+  Future<void> approveSubmission(String kosId) async {
+    await _ensureAdmin();
+
+    final result = await _client
+        .from('kos')
+        .update({'status': 'approved', 'rejection_reason': null})
+        .eq('id', kosId)
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle();
+
+    if (result == null) {
+      throw StateError('Pengajuan tidak ditemukan atau sudah diperiksa.');
+    }
+  }
+
+  Future<void> rejectSubmission({
+    required String kosId,
+    required String reason,
+  }) async {
+    final cleanReason = reason.trim();
+    if (cleanReason.isEmpty) {
+      throw ArgumentError('Alasan penolakan wajib diisi.');
+    }
+
+    await _ensureAdmin();
+
+    final result = await _client
+        .from('kos')
+        .update({'status': 'rejected', 'rejection_reason': cleanReason})
+        .eq('id', kosId)
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle();
+
+    if (result == null) {
+      throw StateError('Pengajuan tidak ditemukan atau sudah diperiksa.');
+    }
+  }
+
   Future<List<Kos>> getPendingSubmissions() async {
     try {
       final user = _client.auth.currentUser;
