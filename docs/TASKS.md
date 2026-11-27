@@ -76,3 +76,4 @@ Slice ini merupakan pengembangan tambahan dan tidak boleh menghambat penyelesaia
 7. Slice 5 hanya dikerjakan setelah Slice 1 sampai 4 selesai dan mendapat persetujuan.
 
 
+

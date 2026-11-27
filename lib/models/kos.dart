@@ -8,6 +8,7 @@ class Kos {
   final String? address;
   final double? latitude;
   final double? longitude;
+  final int availableRooms;
   final String status;
   final String? rejectionReason;
   final String? reviewedBy;
@@ -25,6 +26,7 @@ class Kos {
     this.address,
     this.latitude,
     this.longitude,
+    this.availableRooms = 0,
     required this.status,
     this.rejectionReason,
     this.reviewedBy,
@@ -44,6 +46,7 @@ class Kos {
       address: json['address'] as String?,
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
+      availableRooms: (json['available_rooms'] as num?)?.toInt() ?? 0,
       status: json['status'] as String,
       rejectionReason: json['rejection_reason'] as String?,
       reviewedBy: json['reviewed_by'] as String?,
@@ -66,6 +69,7 @@ class Kos {
       'address': address,
       'latitude': latitude,
       'longitude': longitude,
+      'available_rooms': availableRooms,
       'status': status,
       'rejection_reason': rejectionReason,
       'reviewed_by': reviewedBy,
