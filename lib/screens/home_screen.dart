@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/kos.dart';
 import '../repositories/kos_repository.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/kos_card.dart';
 import '../widgets/kos_filter.dart';
 import 'kos_detail_screen.dart';
@@ -160,27 +161,26 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.home_work_outlined, size: 65, color: Colors.grey),
-            const SizedBox(height: 16),
-            const Text(
-              'Belum ada kos tersedia',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Kos yang sudah disetujui akan muncul di sini.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-          ],
-        ),
-      ),
+    if (_minPrice != null || _maxPrice != null) {
+      return const EmptyState(
+        icon: Icons.filter_alt_off_outlined,
+        title: 'Kos tidak ditemukan',
+        message: 'Tidak ada kos yang sesuai dengan rentang harga tersebut. Coba ubah filter harga.',
+      );
+    }
+
+    if (_searchQuery.trim().isNotEmpty) {
+      return const EmptyState(
+        icon: Icons.search_off_outlined,
+        title: 'Kos tidak ditemukan',
+        message: 'Tidak ada kos dengan nama tersebut. Periksa kata kunci pencarian kamu.',
+      );
+    }
+
+    return const EmptyState(
+      icon: Icons.home_work_outlined,
+      title: 'Belum ada kos tersedia',
+      message: 'Kos yang sudah disetujui akan muncul di sini.',
     );
   }
 
