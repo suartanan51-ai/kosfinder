@@ -1,4 +1,4 @@
-﻿# PRODUCT REQUIREMENTS DOCUMENT (PRD)
+# PRODUCT REQUIREMENTS DOCUMENT (PRD)
 ## Aplikasi KosFinder – Versi 1
 
 ### 1. Masalah dan Tujuan
@@ -27,7 +27,7 @@
 - Login pemilik dan admin.
 - Pemilik menambahkan, mengedit, dan menghapus kos miliknya.
 - Mengunggah foto kamar melalui galeri perangkat.
-- Mengambil lokasi kos menggunakan GPS perangkat.
+- Mengambil lokasi kos menggunakan GPS perangkat. GPS wajib aktif dan izin lokasi harus diberikan sebelum pengajuan dikirim.
 - Admin menyetujui atau menolak pengajuan kos.
 - Hanya kos yang telah disetujui admin yang ditampilkan kepada pencari kos.
 
@@ -73,10 +73,12 @@ Sebagai pencari kos, saya ingin mencari berdasarkan nama dan rentang harga agar 
 
 Sebagai pemilik kos, saya ingin menambah, mengedit, dan menghapus data kos milik saya agar informasi kos tetap terkelola.
 
-- **US04-AC1:** Given pemilik telah login, When pemilik mengisi nama, harga, fasilitas, foto, dan lokasi lalu mengirim pengajuan, Then data kos disimpan dengan status menunggu persetujuan.
+- **US04-AC1:** Given pemilik telah login, When pemilik mengisi nama, harga, fasilitas, foto, dan lokasi lalu mengirim pengajuan, Then data kos disimpan dengan status menunggu persetujuan. Foto kamar wajib tersedia dan lokasi wajib diperoleh melalui GPS.
 - **US04-AC2:** Given pemilik memiliki data kos, When pemilik mengedit atau menghapus data tersebut, Then perubahan diproses sesuai hak aksesnya.
 - **US04-AC3:** Given pemilik mencoba mengedit atau menghapus kos milik pemilik lain, When permintaan dikirim ke backend, Then sistem menolak permintaan tersebut.
 - **US04-AC4:** Given koneksi gagal saat menyimpan data, When pemilik mengirim pengajuan atau perubahan, Then aplikasi menampilkan pesan kegagalan dan tidak menyatakan data berhasil disimpan.
+- **US04-AC5:** Given pemilik belum mengunggah foto kamar, When pemilik mengirim pengajuan, Then aplikasi menolak pengajuan dan meminta foto kamar diunggah.
+- **US04-AC6:** Given GPS tidak aktif atau izin lokasi ditolak, When pemilik mencoba mengirim pengajuan, Then aplikasi meminta pemilik mengaktifkan GPS dan memberikan izin lokasi.
 
 **US05 – Login pengguna pengelola**
 
@@ -93,9 +95,10 @@ Sebagai admin, saya ingin memeriksa pengajuan kos agar hanya kos yang disetujui 
 - **US06-AC2:** Given admin menyetujui pengajuan, When persetujuan berhasil disimpan, Then status kos berubah menjadi disetujui dan kos dapat ditampilkan kepada pencari.
 - **US06-AC3:** Given admin menolak pengajuan, When penolakan berhasil disimpan, Then status kos berubah menjadi ditolak dan kos tidak ditampilkan kepada pencari.
 - **US06-AC4:** Given tidak ada pengajuan, When admin membuka halaman pengajuan, Then aplikasi menampilkan informasi bahwa belum ada pengajuan kos.
+- **US06-AC5:** Given pengajuan kos ditolak admin, When pemilik memperbaiki data dan mengirim ulang, Then pengajuan disimpan kembali dengan status menunggu persetujuan.
 
-### 6. Pertanyaan yang Perlu Dikonfirmasi
+### 6. Keputusan atas Pertanyaan yang Dikonfirmasi
 
-1. Jika izin GPS ditolak atau GPS tidak tersedia, apakah pemilik boleh memasukkan lokasi secara manual?
-2. Apakah foto kamar wajib diunggah atau boleh dikosongkan?
-3. Jika pengajuan kos ditolak, apakah pemilik boleh memperbaiki data dan mengajukannya kembali?
+1. **Lokasi GPS:** Pemilik wajib mengaktifkan GPS dan memberikan izin lokasi untuk mengambil lokasi kos. Pengajuan tidak dapat dikirim jika GPS tidak aktif atau izin lokasi ditolak.
+2. **Foto kamar:** Foto kamar wajib diunggah. Pengajuan tidak dapat dikirim tanpa foto kamar.
+3. **Pengajuan ditolak:** Pemilik boleh memperbaiki data kos yang ditolak dan mengirim ulang untuk diperiksa admin. Status pengajuan kembali menjadi menunggu persetujuan.
