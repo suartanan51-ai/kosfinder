@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/kos.dart';
 import '../repositories/kos_repository.dart';
+import 'kos_form_screen.dart';
 
 class MyKosScreen extends StatefulWidget {
   const MyKosScreen({super.key});
@@ -27,6 +28,15 @@ class _MyKosScreenState extends State<MyKosScreen> {
   Future<void> _refreshKos() async {
     setState(_loadKos);
     await _kosFuture;
+  }
+
+  Future<void> _editKos(Kos kos) async {
+    final result = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => KosFormScreen(kos: kos)));
+
+    if (result == true && mounted) {
+      setState(_loadKos);
+    }
   }
 
   String _statusLabel(String status) {
@@ -101,6 +111,15 @@ class _MyKosScreenState extends State<MyKosScreen> {
                 style: const TextStyle(color: Colors.red),
               ),
             ],
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: () => _editKos(kos),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Edit Kos'),
+              ),
+            ),
           ],
         ),
       ),

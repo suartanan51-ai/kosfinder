@@ -23,13 +23,8 @@ class KosRepository {
   }) async {
     final user = _client.auth.currentUser;
 
-    if (user == null) {
-      throw StateError('Silakan login terlebih dahulu.');
-    }
-
-    if (photoBytes.isEmpty) {
-      throw ArgumentError('Foto kamar wajib dipilih.');
-    }
+    if (user == null) throw StateError('Silakan login terlebih dahulu.');
+    if (photoBytes.isEmpty) throw ArgumentError('Foto kamar wajib dipilih.');
 
     final photoPath =
         '${user.id}/${DateTime.now().microsecondsSinceEpoch}.$photoExtension';
@@ -76,6 +71,96 @@ class KosRepository {
     }
   }
 
+  Future<Kos> updateKos({
+    required Kos kos,
+    required String name,
+    required double price,
+    required String facilities,
+    required String address,
+    required double latitude,
+    required double longitude,
+    Uint8List? photoBytes,
+    String photoExtension = 'jpg',
+    String photoContentType = 'image/jpeg',
+  }) async {
+    final user = _client.auth.currentUser;
+
+    if (user == null) throw StateError('Silakan login terlebih dahulu.');
+
+    if (kos.ownerId != user.id) {
+      throw StateError('Anda tidak memiliki izin mengubah kos ini.');
+    }
+
+    String updatedPhotoPath = kos.photoPath;
+    String? newPhotoPath;
+
+    try {
+      if (photoBytes != null) {
+        newPhotoPath =
+            '${user.id}/${DateTime.now().microsecondsSinceEpoch}.$photoExtension';
+
+        await _client.storage
+            .from('kos-photos')
+            .uploadBinary(
+              newPhotoPath,
+              photoBytes,
+              fileOptions: FileOptions(
+                contentType: photoContentType,
+                upsert: false,
+              ),
+            );
+
+        updatedPhotoPath = newPhotoPath;
+      }
+
+      try {
+        final response = await _client
+            .from('kos')
+            .update({
+              'name': name.trim(),
+              'price': price,
+              'facilities': facilities.trim(),
+              'photo_path': updatedPhotoPath,
+              'address': address.trim(),
+              'latitude': latitude,
+              'longitude': longitude,
+            })
+            .eq('id', kos.id)
+            .eq('owner_id', user.id)
+            .select()
+            .maybeSingle();
+
+        if (response == null) {
+          throw StateError('Data kos tidak ditemukan atau bukan milik Anda.');
+        }
+
+        final updatedKos = Kos.fromJson(response);
+
+        if (newPhotoPath != null) {
+          try {
+            await _client.storage.from('kos-photos').remove([kos.photoPath]);
+          } catch (_) {
+            // Data sudah berhasil diperbarui; foto lama bisa dibersihkan nanti.
+          }
+        }
+
+        return updatedKos;
+      } catch (_) {
+        if (newPhotoPath != null) {
+          try {
+            await _client.storage.from('kos-photos').remove([newPhotoPath]);
+          } catch (_) {}
+        }
+        rethrow;
+      }
+    } on PostgrestException {
+      rethrow;
+    } catch (error) {
+      if (error is StateError) rethrow;
+      throw Exception('Gagal memperbarui data kos: $error');
+    }
+  }
+
   Future<List<Kos>> getApprovedKos() async {
     try {
       final response = await _client
@@ -96,9 +181,7 @@ class KosRepository {
     try {
       final user = _client.auth.currentUser;
 
-      if (user == null) {
-        throw StateError('Pengguna belum login.');
-      }
+      if (user == null) throw StateError('Pengguna belum login.');
 
       final response = await _client
           .from('kos')
@@ -141,16 +224,10 @@ class KosRepository {
     try {
       var query = _client.from('kos').select().eq('status', 'approved');
 
-      if (minPrice != null) {
-        query = query.gte('price', minPrice);
-      }
-
-      if (maxPrice != null) {
-        query = query.lte('price', maxPrice);
-      }
+      if (minPrice != null) query = query.gte('price', minPrice);
+      if (maxPrice != null) query = query.lte('price', maxPrice);
 
       final response = await query.order('created_at', ascending: false);
-
       return response.map((item) => Kos.fromJson(item)).toList();
     } on PostgrestException {
       rethrow;
@@ -166,23 +243,16 @@ class KosRepository {
   }) async {
     try {
       var query = _client.from('kos').select().eq('status', 'approved');
-
       final keyword = name.trim();
 
       if (keyword.isNotEmpty) {
         query = query.ilike('name', '%$keyword%');
       }
 
-      if (minPrice != null) {
-        query = query.gte('price', minPrice);
-      }
-
-      if (maxPrice != null) {
-        query = query.lte('price', maxPrice);
-      }
+      if (minPrice != null) query = query.gte('price', minPrice);
+      if (maxPrice != null) query = query.lte('price', maxPrice);
 
       final response = await query.order('created_at', ascending: false);
-
       return response.map((item) => Kos.fromJson(item)).toList();
     } on PostgrestException {
       rethrow;

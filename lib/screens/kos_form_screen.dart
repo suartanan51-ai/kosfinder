@@ -3,13 +3,17 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/kos.dart';
 import '../repositories/kos_repository.dart';
 import '../services/location_service.dart';
 import '../services/photo_service.dart';
 
 class KosFormScreen extends StatefulWidget {
-  const KosFormScreen({super.key});
+  const KosFormScreen({super.key, this.kos});
+
+  final Kos? kos;
 
   @override
   State<KosFormScreen> createState() => _KosFormScreenState();
@@ -24,7 +28,7 @@ class _KosFormScreenState extends State<KosFormScreen> {
 
   final PhotoService _photoService = PhotoService();
   final LocationService _locationService = LocationService();
-  final KosRepository _kosRepository = KosRepository();
+  final KosRepository _repository = KosRepository();
 
   Uint8List? _photoBytes;
   String _photoExtension = 'jpg';
@@ -36,6 +40,32 @@ class _KosFormScreenState extends State<KosFormScreen> {
   bool _isPicking = false;
   bool _isGettingLocation = false;
   bool _isSaving = false;
+
+  bool get _isEditing => widget.kos != null;
+
+  String? get _existingPhotoUrl {
+    final kos = widget.kos;
+    if (kos == null) return null;
+
+    return Supabase.instance.client.storage
+        .from('kos-photos')
+        .getPublicUrl(kos.photoPath);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    final kos = widget.kos;
+    if (kos != null) {
+      _nameController.text = kos.name;
+      _priceController.text = kos.price.toStringAsFixed(0);
+      _facilitiesController.text = kos.facilities;
+      _addressController.text = kos.address ?? '';
+      _latitude = kos.latitude;
+      _longitude = kos.longitude;
+    }
+  }
 
   @override
   void dispose() {
@@ -58,7 +88,6 @@ class _KosFormScreenState extends State<KosFormScreen> {
 
     try {
       final XFile? file = await _photoService.pickImage();
-
       if (file == null) return;
 
       final bytes = await file.readAsBytes();
@@ -68,11 +97,9 @@ class _KosFormScreenState extends State<KosFormScreen> {
 
       setState(() {
         _photoBytes = bytes;
-        if (['jpg', 'jpeg', 'png', 'webp'].contains(extension)) {
-          _photoExtension = extension == 'jpeg' ? 'jpg' : extension;
-        } else {
-          _photoExtension = 'jpg';
-        }
+        _photoExtension = ['jpg', 'jpeg', 'png', 'webp'].contains(extension)
+            ? (extension == 'jpeg' ? 'jpg' : extension)
+            : 'jpg';
 
         _photoContentType =
             file.mimeType ??
@@ -132,14 +159,10 @@ class _KosFormScreenState extends State<KosFormScreen> {
     }
   }
 
-  void _removePhoto() {
-    setState(() => _photoBytes = null);
-  }
-
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_photoBytes == null) {
+    if (_photoBytes == null && !_isEditing) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Foto kamar wajib dipilih.')),
       );
@@ -169,23 +192,42 @@ class _KosFormScreenState extends State<KosFormScreen> {
     setState(() => _isSaving = true);
 
     try {
-      await _kosRepository.createKos(
-        name: _nameController.text,
-        price: price,
-        facilities: _facilitiesController.text,
-        address: _addressController.text,
-        photoBytes: _photoBytes!,
-        photoExtension: _photoExtension,
-        photoContentType: _photoContentType,
-        latitude: _latitude!,
-        longitude: _longitude!,
-      );
+      if (_isEditing) {
+        await _repository.updateKos(
+          kos: widget.kos!,
+          name: _nameController.text,
+          price: price,
+          facilities: _facilitiesController.text,
+          address: _addressController.text,
+          latitude: _latitude!,
+          longitude: _longitude!,
+          photoBytes: _photoBytes,
+          photoExtension: _photoExtension,
+          photoContentType: _photoContentType,
+        );
+      } else {
+        await _repository.createKos(
+          name: _nameController.text,
+          price: price,
+          facilities: _facilitiesController.text,
+          address: _addressController.text,
+          photoBytes: _photoBytes!,
+          photoExtension: _photoExtension,
+          photoContentType: _photoContentType,
+          latitude: _latitude!,
+          longitude: _longitude!,
+        );
+      }
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Data kos berhasil dikirim untuk persetujuan admin.'),
+        SnackBar(
+          content: Text(
+            _isEditing
+                ? 'Informasi kos berhasil diperbarui.'
+                : 'Data kos berhasil dikirim untuk persetujuan admin.',
+          ),
         ),
       );
 
@@ -203,7 +245,9 @@ class _KosFormScreenState extends State<KosFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Kos')),
+      appBar: AppBar(
+        title: Text(_isEditing ? 'Edit Informasi Kos' : 'Tambah Kos'),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -225,19 +269,28 @@ class _KosFormScreenState extends State<KosFormScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: _photoBytes == null
-                      ? const Column(
+                  child: _photoBytes != null
+                      ? Image.memory(
+                          _photoBytes!,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        )
+                      : _isEditing
+                      ? Image.network(
+                          _existingPhotoUrl!,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const Center(
+                            child: Text('Foto lama tidak dapat dimuat'),
+                          ),
+                        )
+                      : const Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.image_outlined, size: 48),
                             SizedBox(height: 8),
                             Text('Belum ada foto yang dipilih'),
                           ],
-                        )
-                      : Image.memory(
-                          _photoBytes!,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
                         ),
                 ),
                 const SizedBox(height: 12),
@@ -254,12 +307,6 @@ class _KosFormScreenState extends State<KosFormScreen> {
                     _isPicking ? 'Memilih foto...' : 'Pilih Foto dari Galeri',
                   ),
                 ),
-                if (_photoBytes != null)
-                  TextButton.icon(
-                    onPressed: _isSaving ? null : _removePhoto,
-                    icon: const Icon(Icons.delete_outline),
-                    label: const Text('Hapus Foto'),
-                  ),
                 const Divider(height: 32),
                 Text(
                   'Informasi Kos',
@@ -270,7 +317,6 @@ class _KosFormScreenState extends State<KosFormScreen> {
                   controller: _nameController,
                   decoration: const InputDecoration(
                     labelText: 'Nama Kos',
-                    hintText: 'Masukkan nama kos',
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) => _requiredValidator(value, 'Nama kos'),
@@ -281,7 +327,6 @@ class _KosFormScreenState extends State<KosFormScreen> {
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                     labelText: 'Harga Kos per Bulan',
-                    hintText: 'Contoh: 750000',
                     prefixText: 'Rp ',
                     border: OutlineInputBorder(),
                   ),
@@ -305,7 +350,6 @@ class _KosFormScreenState extends State<KosFormScreen> {
                   maxLines: 3,
                   decoration: const InputDecoration(
                     labelText: 'Fasilitas',
-                    hintText: 'Kasur, lemari, Wi-Fi, kamar mandi',
                     border: OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
@@ -317,7 +361,6 @@ class _KosFormScreenState extends State<KosFormScreen> {
                   maxLines: 2,
                   decoration: const InputDecoration(
                     labelText: 'Alamat Lokasi Kos',
-                    hintText: 'Masukkan alamat kos',
                     border: OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
@@ -343,7 +386,7 @@ class _KosFormScreenState extends State<KosFormScreen> {
                   label: Text(
                     _isGettingLocation
                         ? 'Mengambil lokasi...'
-                        : 'Ambil Lokasi GPS',
+                        : 'Perbarui Lokasi GPS',
                   ),
                 ),
                 if (_latitude != null && _longitude != null)
@@ -353,15 +396,9 @@ class _KosFormScreenState extends State<KosFormScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Row(
-                            children: [
-                              Icon(Icons.location_on, color: Colors.green),
-                              SizedBox(width: 8),
-                              Text(
-                                'Lokasi berhasil didapatkan',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                            ],
+                          const Text(
+                            'Koordinat GPS',
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
                           Text('Latitude: $_latitude'),
@@ -379,9 +416,13 @@ class _KosFormScreenState extends State<KosFormScreen> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.cloud_upload_outlined),
+                      : const Icon(Icons.save_outlined),
                   label: Text(
-                    _isSaving ? 'Menyimpan...' : 'Simpan dan Kirim Pengajuan',
+                    _isSaving
+                        ? 'Menyimpan...'
+                        : _isEditing
+                        ? 'Simpan Perubahan'
+                        : 'Simpan dan Kirim Pengajuan',
                   ),
                 ),
               ],
