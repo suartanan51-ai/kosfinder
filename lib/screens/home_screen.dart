@@ -8,6 +8,7 @@ import '../widgets/kos_card.dart';
 import '../widgets/kos_filter.dart';
 import 'kos_detail_screen.dart';
 import 'my_kos_screen.dart';
+import 'kos_form_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.repository});
@@ -65,6 +66,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openKosForm() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const KosFormScreen()),
+    );
+  }
+
   void _searchKos(String query) {
     setState(() {
       _searchQuery = query;
@@ -109,6 +117,11 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Tambah Kos',
+            onPressed: _openKosForm,
+            icon: const Icon(Icons.add_home_work_outlined),
+          ),
           IconButton(
             tooltip: 'Kos Saya',
             onPressed: _openMyKos,
