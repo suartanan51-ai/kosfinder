@@ -35,16 +35,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _loadKos() {
     try {
-      if (_minPrice != null || _maxPrice != null) {
-        _kosFuture = repository.filterApprovedKosByPrice(
-          minPrice: _minPrice,
-          maxPrice: _maxPrice,
-        );
-      } else if (_searchQuery.trim().isNotEmpty) {
-        _kosFuture = repository.searchApprovedKosByName(_searchQuery);
-      } else {
-        _kosFuture = repository.getApprovedKos();
-      }
+      _kosFuture = repository.searchAndFilterApprovedKos(
+        name: _searchQuery,
+        minPrice: _minPrice,
+        maxPrice: _maxPrice,
+      );
     } catch (error) {
       _kosFuture = Future.error(error);
     }

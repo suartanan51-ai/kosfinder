@@ -67,4 +67,36 @@ class KosRepository {
       throw Exception('Gagal memfilter kos: $error');
     }
   }
+
+  Future<List<Kos>> searchAndFilterApprovedKos({
+    String name = '',
+    double? minPrice,
+    double? maxPrice,
+  }) async {
+    try {
+      var query = _client.from('kos').select().eq('status', 'approved');
+
+      final keyword = name.trim();
+
+      if (keyword.isNotEmpty) {
+        query = query.ilike('name', '%$keyword%');
+      }
+
+      if (minPrice != null) {
+        query = query.gte('price', minPrice);
+      }
+
+      if (maxPrice != null) {
+        query = query.lte('price', maxPrice);
+      }
+
+      final response = await query.order('created_at', ascending: false);
+
+      return response.map((item) => Kos.fromJson(item)).toList();
+    } on PostgrestException {
+      rethrow;
+    } catch (error) {
+      throw Exception('Gagal mencari dan memfilter kos: $error');
+    }
+  }
 }
