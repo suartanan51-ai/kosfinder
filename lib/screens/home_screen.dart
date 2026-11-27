@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/kos.dart';
 import '../repositories/kos_repository.dart';
 import '../widgets/kos_card.dart';
+import 'kos_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.repository});
@@ -34,6 +35,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _refreshKos() async {
     setState(_loadKos);
     await _kosFuture;
+  }
+
+  void _openKosDetail(Kos kos) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => KosDetailScreen(kos: kos)),
+    );
   }
 
   @override
@@ -68,7 +76,9 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.all(16),
               itemCount: kosList.length,
               itemBuilder: (context, index) {
-                return KosCard(kos: kosList[index]);
+                final kos = kosList[index];
+
+                return KosCard(kos: kos, onTap: () => _openKosDetail(kos));
               },
             ),
           );
