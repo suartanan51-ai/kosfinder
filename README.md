@@ -1,32 +1,86 @@
 ﻿# KosFinder
 
-Aplikasi pencarian dan pengelolaan informasi kos berbasis Flutter dan Supabase.
+KosFinder adalah aplikasi pencarian dan pengelolaan informasi kos berbasis Flutter dan Supabase.
 
-## Cara Menjalankan
+## Fitur
 
-### 1. Persiapan
+### Pencari Kos
+- Melihat daftar kos yang telah disetujui admin.
+- Melihat detail informasi kos.
+- Mencari dan memfilter kos.
+- Melihat jumlah kamar tersedia.
 
-Pastikan Flutter sudah terpasang, kemudian jalankan:
+### Pemilik Kos
+- Registrasi dan login.
+- Menambahkan informasi kos.
+- Mengunggah foto kos.
+- Menggunakan lokasi GPS.
+- Mengubah dan menghapus kos milik sendiri.
+- Mengatur jumlah kamar tersedia.
+
+### Admin
+- Melihat antrean pengajuan kos.
+- Menyetujui pengajuan kos.
+- Menolak pengajuan dengan alasan.
+
+## Teknologi
+- Flutter dan Dart
+- Supabase Authentication
+- Supabase PostgreSQL
+- Supabase Row Level Security (RLS)
+- Supabase Storage
+
+## Persiapan
+Pastikan sudah memasang:
+- Flutter SDK
+- Android Studio dan Android SDK
+- Git
+- Project Supabase
+
+## Instalasi
+Clone repository:
+
+    git clone https://github.com/suartanan51-ai/kosfinder.git
+    cd kosfinder
+
+Pasang dependensi:
 
     flutter pub get
 
-### 2. Konfigurasi Supabase
+## Konfigurasi Supabase
+Siapkan Project URL dan anon/publishable key dari Supabase.
 
-Siapkan Project URL dan Anon Key dari project Supabase.
+Jalankan SQL migration secara berurutan:
+1. `supabase/migrations/001_init.sql`
+2. `supabase/migrations/002_room_availability.sql`
 
-Jangan gunakan service_role key di aplikasi Flutter.
+Pastikan bucket Storage `kos-photos` tersedia dan kebijakan akses sudah diterapkan.
 
-### 3. Jalankan Aplikasi
+Jalankan aplikasi dengan konfigurasi:
 
-Contoh perintah menggunakan nilai contoh:
+    flutter run --dart-define=SUPABASE_URL=https://your-project.supabase.co --dart-define=SUPABASE_ANON_KEY=your-anon-key
 
-    flutter run --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=your-anon-key-here
+Ganti nilai contoh dengan konfigurasi project milik sendiri.
 
-Ganti nilai contoh dengan URL dan anon key project Supabase milikmu.
+**Keamanan:** Jangan memasukkan key asli, password, atau file `.env` ke repository. Jangan pernah menggunakan `service_role` key di aplikasi Flutter.
 
-Jangan memasukkan key asli ke source code atau repository Git.
-
-## Pengujian
+## Menjalankan Pengujian
 
     flutter analyze
     flutter test
+
+Rencana pengujian tersedia di `docs/test-plan.md`.
+
+## Build APK Release
+
+    flutter build apk --release --dart-define=SUPABASE_URL=https://your-project.supabase.co --dart-define=SUPABASE_ANON_KEY=your-anon-key
+
+APK berada di:
+
+    build/app/outputs/flutter-apk/app-release.apk
+
+## Batasan Versi 0.1.0
+- Aplikasi membutuhkan koneksi internet untuk mengakses data Supabase.
+- Fitur pembayaran dan percakapan langsung belum tersedia.
+- Pengelolaan data kos memerlukan akun pemilik.
+- Pengajuan kos harus melalui persetujuan admin sebelum tampil kepada pencari.
