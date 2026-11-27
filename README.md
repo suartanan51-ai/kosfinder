@@ -1,17 +1,32 @@
-# kosfinder
+﻿# KosFinder
 
-A new Flutter project.
+Aplikasi pencarian dan pengelolaan informasi kos berbasis Flutter dan Supabase.
 
-## Getting Started
+## Cara Menjalankan
 
-This project is a starting point for a Flutter application.
+### 1. Persiapan
 
-A few resources to get you started if this is your first Flutter project:
+Pastikan Flutter sudah terpasang, kemudian jalankan:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+    flutter pub get
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### 2. Konfigurasi Supabase
+
+Siapkan Project URL dan Anon Key dari project Supabase.
+
+Jangan gunakan service_role key di aplikasi Flutter.
+
+### 3. Jalankan Aplikasi
+
+Contoh perintah menggunakan nilai contoh:
+
+    flutter run --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=your-anon-key-here
+
+Ganti nilai contoh dengan URL dan anon key project Supabase milikmu.
+
+Jangan memasukkan key asli ke source code atau repository Git.
+
+## Pengujian
+
+    flutter analyze
+    flutter test
