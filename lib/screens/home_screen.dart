@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/kos.dart';
 import '../repositories/kos_repository.dart';
 import '../widgets/kos_card.dart';
+import '../widgets/kos_filter.dart';
 import 'kos_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,6 +20,8 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<List<Kos>> _kosFuture;
 
   String _searchQuery = '';
+  double? _minPrice;
+  double? _maxPrice;
 
   @override
   void initState() {
@@ -31,10 +34,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _loadKos() {
     try {
-      if (_searchQuery.trim().isEmpty) {
-        _kosFuture = repository.getApprovedKos();
-      } else {
+      if (_minPrice != null || _maxPrice != null) {
+        _kosFuture = repository.filterApprovedKosByPrice(
+          minPrice: _minPrice,
+          maxPrice: _maxPrice,
+        );
+      } else if (_searchQuery.trim().isNotEmpty) {
         _kosFuture = repository.searchApprovedKosByName(_searchQuery);
+      } else {
+        _kosFuture = repository.getApprovedKos();
       }
     } catch (error) {
       _kosFuture = Future.error(error);
@@ -44,6 +52,22 @@ class _HomeScreenState extends State<HomeScreen> {
   void _searchKos(String query) {
     setState(() {
       _searchQuery = query;
+      _loadKos();
+    });
+  }
+
+  void _applyPriceFilter(double? minPrice, double? maxPrice) {
+    setState(() {
+      _minPrice = minPrice;
+      _maxPrice = maxPrice;
+      _loadKos();
+    });
+  }
+
+  void _resetPriceFilter() {
+    setState(() {
+      _minPrice = null;
+      _maxPrice = null;
       _loadKos();
     });
   }
@@ -92,6 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+          KosFilter(onApply: _applyPriceFilter, onReset: _resetPriceFilter),
           Expanded(
             child: FutureBuilder<List<Kos>>(
               future: _kosFuture,

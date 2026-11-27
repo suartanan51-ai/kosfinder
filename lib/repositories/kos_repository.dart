@@ -42,4 +42,29 @@ class KosRepository {
       throw Exception('Gagal mencari kos: $error');
     }
   }
+
+  Future<List<Kos>> filterApprovedKosByPrice({
+    double? minPrice,
+    double? maxPrice,
+  }) async {
+    try {
+      var query = _client.from('kos').select().eq('status', 'approved');
+
+      if (minPrice != null) {
+        query = query.gte('price', minPrice);
+      }
+
+      if (maxPrice != null) {
+        query = query.lte('price', maxPrice);
+      }
+
+      final response = await query.order('created_at', ascending: false);
+
+      return response.map((item) => Kos.fromJson(item)).toList();
+    } on PostgrestException {
+      rethrow;
+    } catch (error) {
+      throw Exception('Gagal memfilter kos: $error');
+    }
+  }
 }
