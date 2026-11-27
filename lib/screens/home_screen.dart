@@ -15,21 +15,37 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  KosRepository? _repository;
   late Future<List<Kos>> _kosFuture;
+
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
+    _repository = widget.repository;
     _loadKos();
   }
 
+  KosRepository get repository => _repository ??= KosRepository();
+
   void _loadKos() {
     try {
-      final repository = widget.repository ?? KosRepository();
-      _kosFuture = repository.getApprovedKos();
+      if (_searchQuery.trim().isEmpty) {
+        _kosFuture = repository.getApprovedKos();
+      } else {
+        _kosFuture = repository.searchApprovedKosByName(_searchQuery);
+      }
     } catch (error) {
       _kosFuture = Future.error(error);
     }
+  }
+
+  void _searchKos(String query) {
+    setState(() {
+      _searchQuery = query;
+      _loadKos();
+    });
   }
 
   Future<void> _refreshKos() async {
@@ -53,36 +69,67 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: FutureBuilder<List<Kos>>(
-        future: _kosFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: TextField(
+              onChanged: _searchKos,
+              decoration: InputDecoration(
+                hintText: 'Cari nama kos...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        onPressed: () {
+                          _searchKos('');
+                        },
+                        icon: const Icon(Icons.clear),
+                      )
+                    : null,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: FutureBuilder<List<Kos>>(
+              future: _kosFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-          if (snapshot.hasError) {
-            return _buildErrorState();
-          }
+                if (snapshot.hasError) {
+                  return _buildErrorState();
+                }
 
-          final kosList = snapshot.data ?? [];
+                final kosList = snapshot.data ?? [];
 
-          if (kosList.isEmpty) {
-            return _buildEmptyState();
-          }
+                if (kosList.isEmpty) {
+                  return _buildEmptyState();
+                }
 
-          return RefreshIndicator(
-            onRefresh: _refreshKos,
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: kosList.length,
-              itemBuilder: (context, index) {
-                final kos = kosList[index];
+                return RefreshIndicator(
+                  onRefresh: _refreshKos,
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(16),
+                    itemCount: kosList.length,
+                    itemBuilder: (context, index) {
+                      final kos = kosList[index];
 
-                return KosCard(kos: kos, onTap: () => _openKosDetail(kos));
+                      return KosCard(
+                        kos: kos,
+                        onTap: () => _openKosDetail(kos),
+                      );
+                    },
+                  ),
+                );
               },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }

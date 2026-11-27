@@ -23,4 +23,23 @@ class KosRepository {
       throw Exception('Gagal mengambil daftar kos: $error');
     }
   }
+
+  Future<List<Kos>> searchApprovedKosByName(String name) async {
+    try {
+      final keyword = name.trim();
+
+      final response = await _client
+          .from('kos')
+          .select()
+          .eq('status', 'approved')
+          .ilike('name', '%$keyword%')
+          .order('created_at', ascending: false);
+
+      return response.map((item) => Kos.fromJson(item)).toList();
+    } on PostgrestException {
+      rethrow;
+    } catch (error) {
+      throw Exception('Gagal mencari kos: $error');
+    }
+  }
 }
