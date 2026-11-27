@@ -11,7 +11,6 @@ class AuthService {
     _profileRepository = ProfileRepository(client: _client);
   }
 
-  /// Login menggunakan email dan password.
   Future<User?> signIn({
     required String email,
     required String password,
@@ -21,7 +20,6 @@ class AuthService {
     if (normalizedEmail.isEmpty) {
       throw ArgumentError('Email wajib diisi.');
     }
-
     if (password.isEmpty) {
       throw ArgumentError('Password wajib diisi.');
     }
@@ -31,7 +29,6 @@ class AuthService {
         email: normalizedEmail,
         password: password,
       );
-
       return response.user;
     } on AuthException {
       rethrow;
@@ -40,12 +37,14 @@ class AuthService {
     }
   }
 
-  /// Mengambil profil berdasarkan ID pengguna.
+  Future<void> signOut() async {
+    await _client.auth.signOut();
+  }
+
   Future<Map<String, dynamic>?> getProfile(String userId) {
     return _profileRepository.getProfileById(userId);
   }
 
-  /// Mengambil profil pengguna yang sedang login.
   Future<Map<String, dynamic>?> getCurrentProfile() {
     return _profileRepository.getCurrentProfile();
   }

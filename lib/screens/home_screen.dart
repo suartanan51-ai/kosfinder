@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/kos.dart';
 import '../repositories/kos_repository.dart';
+import '../services/auth_service.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/kos_card.dart';
 import '../widgets/kos_filter.dart';
@@ -18,6 +19,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   KosRepository? _repository;
+  final _authService = AuthService();
   late Future<List<Kos>> _kosFuture;
 
   String _searchQuery = '';
@@ -42,6 +44,16 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     } catch (error) {
       _kosFuture = Future.error(error);
+    }
+  }
+
+  Future<void> _logout() async {
+    try {
+      await _authService.signOut();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Logout gagal: $error')));
     }
   }
 
@@ -88,6 +100,13 @@ class _HomeScreenState extends State<HomeScreen> {
           'KosFinder',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Logout',
+            onPressed: _logout,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -100,9 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
-                        onPressed: () {
-                          _searchKos('');
-                        },
+                        onPressed: () => _searchKos(''),
                         icon: const Icon(Icons.clear),
                       )
                     : null,
@@ -139,7 +156,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemCount: kosList.length,
                     itemBuilder: (context, index) {
                       final kos = kosList[index];
-
                       return KosCard(
                         kos: kos,
                         onTap: () => _openKosDetail(kos),
