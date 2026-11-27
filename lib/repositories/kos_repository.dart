@@ -161,6 +161,45 @@ class KosRepository {
     }
   }
 
+  Future<void> deleteKos(Kos kos) async {
+    final user = _client.auth.currentUser;
+
+    if (user == null) {
+      throw StateError('Silakan login terlebih dahulu.');
+    }
+
+    if (kos.ownerId != user.id) {
+      throw StateError('Anda tidak memiliki izin menghapus kos ini.');
+    }
+
+    try {
+      final response = await _client
+          .from('kos')
+          .delete()
+          .eq('id', kos.id)
+          .eq('owner_id', user.id)
+          .select('id')
+          .maybeSingle();
+
+      if (response == null) {
+        throw StateError('Data kos tidak ditemukan atau bukan milik Anda.');
+      }
+
+      if (kos.photoPath.startsWith('${user.id}/')) {
+        try {
+          await _client.storage.from('kos-photos').remove([kos.photoPath]);
+        } catch (_) {
+          // Data kos sudah terhapus; foto yang gagal dihapus bisa dibersihkan nanti.
+        }
+      }
+    } on PostgrestException {
+      rethrow;
+    } catch (error) {
+      if (error is StateError) rethrow;
+      throw Exception('Gagal menghapus data kos: $error');
+    }
+  }
+
   Future<List<Kos>> getApprovedKos() async {
     try {
       final response = await _client

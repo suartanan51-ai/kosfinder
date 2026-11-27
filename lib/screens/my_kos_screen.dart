@@ -39,6 +39,49 @@ class _MyKosScreenState extends State<MyKosScreen> {
     }
   }
 
+  Future<void> _deleteKos(Kos kos) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Kos?'),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus "${kos.name}"? '
+          'Data kos yang dihapus tidak dapat dikembalikan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await _repository.deleteKos(kos);
+
+      if (!mounted) return;
+
+      setState(_loadKos);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Data kos berhasil dihapus.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal menghapus kos: $error')));
+    }
+  }
+
   String _statusLabel(String status) {
     switch (status) {
       case 'approved':
@@ -112,13 +155,22 @@ class _MyKosScreenState extends State<MyKosScreen> {
               ),
             ],
             const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: OutlinedButton.icon(
-                onPressed: () => _editKos(kos),
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('Edit Kos'),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _editKos(kos),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit Kos'),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+                  onPressed: () => _deleteKos(kos),
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Hapus'),
+                ),
+              ],
             ),
           ],
         ),
