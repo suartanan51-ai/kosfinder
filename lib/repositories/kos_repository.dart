@@ -24,6 +24,29 @@ class KosRepository {
     }
   }
 
+  Future<List<Kos>> getMyKos() async {
+    try {
+      final user = _client.auth.currentUser;
+
+      if (user == null) {
+        throw StateError('Pengguna belum login.');
+      }
+
+      final response = await _client
+          .from('kos')
+          .select()
+          .eq('owner_id', user.id)
+          .order('created_at', ascending: false);
+
+      return response.map((item) => Kos.fromJson(item)).toList();
+    } on PostgrestException {
+      rethrow;
+    } catch (error) {
+      if (error is StateError) rethrow;
+      throw Exception('Gagal mengambil daftar kos milik Anda: $error');
+    }
+  }
+
   Future<List<Kos>> searchApprovedKosByName(String name) async {
     try {
       final keyword = name.trim();
