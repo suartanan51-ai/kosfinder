@@ -335,4 +335,41 @@ class KosRepository {
       throw Exception('Gagal mencari dan memfilter kos: $error');
     }
   }
+
+  Future<List<Kos>> getPendingSubmissions() async {
+    try {
+      final user = _client.auth.currentUser;
+
+      if (user == null) {
+        throw StateError('Silakan login terlebih dahulu.');
+      }
+
+      final profile = await _client
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .maybeSingle();
+
+      if (profile == null || profile['role'] != 'admin') {
+        throw StateError('Hanya admin yang dapat melihat antrean pengajuan.');
+      }
+
+      final response = await _client
+          .from('kos')
+          .select()
+          .eq('status', 'pending')
+          .order('created_at', ascending: true);
+
+      return response.map((item) => Kos.fromJson(item)).toList();
+    } on PostgrestException {
+      rethrow;
+    } catch (error) {
+      if (error is StateError) rethrow;
+      throw Exception('Gagal mengambil antrean pengajuan: $error');
+    }
+  }
+
+  String photoUrl(String photoPath) {
+    return _client.storage.from('kos-photos').getPublicUrl(photoPath);
+  }
 }

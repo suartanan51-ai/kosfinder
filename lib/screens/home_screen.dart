@@ -8,6 +8,7 @@ import '../widgets/kos_card.dart';
 import '../widgets/kos_filter.dart';
 import 'kos_detail_screen.dart';
 import 'my_kos_screen.dart';
+import 'admin_submissions_screen.dart';
 import 'kos_form_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -22,6 +23,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   KosRepository? _repository;
   final _authService = AuthService();
+  late Future<Map<String, dynamic>?> _profileFuture;
   late Future<List<Kos>> _kosFuture;
 
   String _searchQuery = '';
@@ -32,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _repository = widget.repository;
+    _profileFuture = _authService.getCurrentProfile();
     _loadKos();
   }
 
@@ -63,6 +66,13 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const MyKosScreen()),
+    );
+  }
+
+  void _openAdminSubmissions() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AdminSubmissionsScreen()),
     );
   }
 
@@ -117,6 +127,20 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          FutureBuilder<Map<String, dynamic>?>(
+            future: _profileFuture,
+            builder: (context, snapshot) {
+              if (snapshot.data?['role'] != 'admin') {
+                return const SizedBox.shrink();
+              }
+
+              return IconButton(
+                tooltip: 'Antrean Pengajuan',
+                onPressed: _openAdminSubmissions,
+                icon: const Icon(Icons.assignment_outlined),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Tambah Kos',
             onPressed: _openKosForm,
